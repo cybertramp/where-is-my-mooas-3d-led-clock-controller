@@ -24,14 +24,21 @@ MQTT 브로커와 Zigbee2MQTT가 실행 중이고 UFO-R11이 등록된 상태에
 
 무아스 사용설명서 *Mooas 3D LED Wall Clock L* 2쪽과 6쪽 기준
 
-| 항목 | 벽시계 | 기본 리모컨 |
-| --- | --- | --- |
-| 모델명 | `MC-RWLED-L` | `MCR1` |
-| 크기 (가로 × 깊이 × 높이) | 389 × 23 × 129 mm | 39.6 × 6.9 × 85.8 mm |
-| 무게 | 332 g | 18 g |
-| 전원 | USB 전원, 시간 기억용 CR2032 1개 | CR2032 1개 |
+| 항목 | 벽시계 |
+| --- | --- |
+| 모델명 | `MC-RWLED-L` |
+| 크기 (가로 × 깊이 × 높이) | 389 × 23 × 129 mm |
+| 무게 | 332 g |
+| 전원 | USB 전원, 시간 기억용 CR2032 1개 |
 
-### 제어 방식과 확인한 기능
+## 필요 구성
+
+- 무아스 3D LED 벽시계 — 적외선 신호 수신
+- Mac 또는 서버 — 리모컨 앱, MQTT 브로커, Zigbee2MQTT 실행
+- SONOFF Zigbee USB 동글 — Zigbee 네트워크 코디네이터
+- Moes UFO-R11 — Zigbee 명령을 적외선으로 송신
+
+## 제어 방식과 확인한 기능
 
 - 송신 장치 — Zigbee2MQTT에 연결한 **Moes UFO-R11**
 - [적외선 신호](commands.json) — NEC 주소 `0x00`, 반송파 38 kHz
@@ -59,14 +66,7 @@ flowchart TD
     ir -->|"적외선 · 38 kHz"| clock["무아스 3D LED 벽시계"]
 ```
 
-### 필요한 장치
-
-| 장치 | 역할 및 연결 |
-| --- | --- |
-| Mac 또는 서버 | 리모컨 앱과 두 서비스 실행. CLI 사용 시 브라우저 생략 가능 |
-| SONOFF Zigbee USB 동글 | 서버 USB 포트에 연결해 Zigbee 네트워크의 코디네이터로 사용 |
-| Moes UFO-R11 | Zigbee 명령을 적외선으로 변환. 시계까지 적외선 경로를 가리지 않는 위치에 배치 |
-| 무아스 3D LED 벽시계 | USB 전원 연결. IR 송수신기에서 보낸 신호를 직접 수신 |
+IR 송수신기는 시계까지 적외선 경로를 가리지 않는 위치에 배치. CLI 사용 시 브라우저 생략 가능.
 
 ### 연결 순서
 
@@ -74,6 +74,17 @@ flowchart TD
 2. Zigbee2MQTT에서 Moes UFO-R11을 페어링하고 장치 이름을 `IR송수신기`로 지정
 3. 리모컨 앱의 기본 토픽 `zigbee2mqtt/IR송수신기/set` 확인. 다른 이름을 사용하면 `-topic`으로 해당 장치의 토픽 지정
 4. [웹 리모컨 실행](#웹-리모컨) 후 시간 화면에서 MODE를 짧게 눌러 연도 표시 확인
+
+## 다운로드와 릴리스
+
+[GitHub Releases](https://github.com/cybertramp/where-is-my-mooas-3d-led-clock-controller/releases)에서 운영체제와 CPU에 맞는 압축 파일 선택. Linux, macOS, Windows의 amd64와 arm64 지원. Windows는 `.exe` 실행 파일 사용.
+
+`main` 푸시와 풀 리퀘스트에서 테스트 및 플랫폼별 빌드 실행. `v1.0.0`처럼 `v`로 시작하는 태그를 푸시하면 빌드 성공 후 압축 파일을 GitHub Release에 첨부.
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
 
 ## 빌드 및 실행
 
@@ -165,6 +176,6 @@ CGO_ENABLED=0 go build -o ./bin/mooas .
 
 [MIT License](LICENSE) · Copyright (c) 2026 cybertramp
 
-- 제조사 펌웨어나 소프트웨어에 대한 역공학 없이 독립적으로 개발
-- 적외선 신호를 전송하고 시계의 반응을 관찰해 명령과 송신 패턴 검증
-- Mooas 로고에 대한 모든 권리는 (주)무아스에 귀속. 로고는 MIT 라이선스 적용 대상에서 제외
+- Independently developed without reverse engineering the manufacturer's firmware or software.
+- IR commands and timing patterns verified by transmitting signals and observing the clock's responses.
+- All rights to the Mooas logo belong to Mooas Co., Ltd. The logo is excluded from the MIT License.
