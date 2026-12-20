@@ -116,10 +116,18 @@ CGO_ENABLED=0 go build -o ./bin/mooas .
 ./bin/mooas -web=false -command watch_full
 ```
 
+### 도움말과 버전
+
+```sh
+./bin/mooas --help
+./bin/mooas --version
+```
+
 ### 실행 인자
 
 | 인자 | 기본값 | 용도 |
 | --- | --- | --- |
+| -version | false | 버전 출력 후 종료 |
 | -web | true | false이면 -command 필수 |
 | -ip | 127.0.0.1 | HTTP 수신 IP |
 | -port | 8766 | HTTP 포트 |

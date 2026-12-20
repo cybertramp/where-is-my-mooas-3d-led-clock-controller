@@ -21,6 +21,8 @@ import (
 	mqtt "github.com/eclipse/paho.mqtt.golang"
 )
 
+const version = "v0.1"
+
 //go:embed web/clock.html
 var page []byte
 
@@ -146,6 +148,11 @@ func (c *controller) handler() http.Handler {
 
 func main() {
 	var c controller
+	showVersion := flag.Bool("version", false, "print version and exit")
+	flag.Usage = func() {
+		fmt.Fprintf(flag.CommandLine.Output(), "mooas %s\nUsage: mooas [options]\n\nOptions:\n", version)
+		flag.PrintDefaults()
+	}
 	web := flag.Bool("web", true, "serve the remote UI (-web=false for one command)")
 	ip := flag.String("ip", "127.0.0.1", "web listen IP")
 	port := flag.Int("port", 8766, "web port")
@@ -154,6 +161,10 @@ func main() {
 	flag.StringVar(&c.topic, "topic", "zigbee2mqtt/IR송수신기/set", "MQTT set topic")
 	flag.StringVar(&c.logs, "logs", "../zigbee2mqtt-data/log", "Zigbee2MQTT log root (empty disables monitoring)")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println("mooas", version)
+		return
+	}
 	if flag.NArg() != 0 || *web != (*command == "") {
 		flag.Usage()
 		os.Exit(2)
