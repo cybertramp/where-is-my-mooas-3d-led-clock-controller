@@ -19,3 +19,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Project notices (separate from the MIT License)
+
+This project was developed independently without reverse engineering the
+manufacturer's firmware or software. IR commands and timing patterns were
+verified by transmitting signals and observing the clock's responses.
+
+All rights to the Mooas logo belong to Mooas Co., Ltd. The logo is not
+covered by the MIT License above.

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>무아스 벽시계 리모컨</title>
+<style>
+  * { box-sizing:border-box }
+  body {
+    margin:0; min-height:100vh; color:#303430;
+    background:radial-gradient(ellipse at 46% 15%,#faf9f5,transparent 630px),#eae9e4;
+    font:15px/1.6 system-ui,"Apple SD Gothic Neo",sans-serif;
+  }
+  main { width:min(100% - 32px,370px); margin:auto; padding:clamp(24px,6vh,64px) 0 48px }
+  .remote {
+    width:min(100%,334px); margin:auto; padding:44px clamp(15px,6vw,28px) 30px;
+    border-radius:44px; border:1px solid #c8c7bf;
+    background:linear-gradient(115deg,#fffefa,#f5f4ef 62%,#eeede8);
+    box-shadow:inset 2px 3px 3px white,inset -2px -3px 4px #deddd6,
+      0 5px 0 #cfcec6,0 6px 1px #b7b6ad,0 10px 10px #332d201c,5px 26px 36px -10px #413b2c38;
+  }
+  .keys { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 20px }
+  .pair { display:grid; grid-template-columns:1fr 44px; gap:3px }
+  button {
+    min-width:0; height:60px; padding:0; display:grid; place-items:center;
+    border:1px solid #c5c5bd; border-radius:13px;
+    background:linear-gradient(#fff,#f6f6f3); color:#2b302f;
+    box-shadow:inset 0 2px white,0 2px #c0c0b9,0 4px 5px #29271422;
+    font:700 15px Arial,sans-serif; letter-spacing:.02em;
+    cursor:pointer; touch-action:manipulation; user-select:none;
+    -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent;
+    transition:transform .08s,box-shadow .08s,filter .12s;
+  }
+  .pair button:first-child { border-radius:13px 5px 5px 13px }
+  .hold {
+    border-radius:5px 13px 13px 5px; border-color:#b1c7bf;
+    background:linear-gradient(#e2f0ea,#d2e5dd); color:#245646;
+    box-shadow:inset 0 1px #f7fffc,0 2px #a8beb5,0 4px 5px #29271422;
+    font:650 12px system-ui,sans-serif; letter-spacing:0;
+  }
+  .power { color:#cb4634 }
+  @media (hover:hover) {
+    button:enabled:hover { filter:brightness(.965) }
+    .hold:enabled:hover { background:linear-gradient(#dbede5,#c9e0d6); color:#174737 }
+    summary:hover { color:#24604a }
+  }
+  button:active,button.pressed {
+    transform:translateY(2px); box-shadow:inset 0 2px 5px #463d2921,0 1px #c0c0b9;
+  }
+  button:disabled { cursor:wait }
+  :focus-visible { outline:3px solid #36886e; outline-offset:3px }
+  .brand { display:block; margin:62px auto 0; color:#535650 }
+  section { margin-top:46px }
+  h2 { margin:0 4px 12px; font-size:17px; letter-spacing:-.04em }
+  details { border-top:1px solid #29332824 }
+  details:last-child { border-bottom:1px solid #29332824 }
+  summary { display:flex; align-items:center; justify-content:space-between; padding:13px 5px;
+    cursor:pointer; list-style:none; font-weight:550 }
+  summary::-webkit-details-marker { display:none }
+  summary::after { content:""; width:7px; height:7px; margin:0 6px 4px;
+    border:solid #747970; border-width:0 1.5px 1.5px 0; transform:rotate(45deg) }
+  details[open] summary::after { transform:rotate(225deg); margin-bottom:-4px }
+  p { margin:0 5px 16px; color:#545952; font-size:14px; line-height:1.8; word-break:keep-all }
+  b { color:#215843 }
+  @media(max-width:360px) {
+    .keys { gap:23px 12px }
+    button { font-size:13px }
+    .remote { padding-inline:14px }
+  }
+  @media(max-height:700px) {
+    .remote { padding-block:30px 24px }
+    .keys { row-gap:20px }
+    .brand { margin-top:36px }
+  }
+  .toast {
+    position:fixed; z-index:2; bottom:calc(22px + env(safe-area-inset-bottom));
+    left:50%; width:min(340px,100% - 32px); transform:translateX(-50%);
+    padding:14px 18px; border-radius:17px; background:#223b34; color:white;
+    box-shadow:0 6px 24px #14261e36; pointer-events:none; font-size:14px;
+  }
+  .toast.error { background:#78392f }
+  .toast strong { font-weight:600 }
+  #elapsed { float:right; color:#c1f4df; font-variant-numeric:tabular-nums }
+  .track { height:4px; background:#ffffff35; border-radius:4px; overflow:hidden; margin-top:10px }
+  #bar { height:100%; background:#92e2c2; transform-origin:left }
+</style>
+</head>
+<body>
+<main>
+  <div class="remote" role="group" aria-label="무아스 벽시계 리모컨">
+    <div class="keys">
+      <button class="power" data-command="power" aria-label="전원">
+        <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0"/>
+        </svg>
+      </button>
+      <div class="pair">
+        <button data-command="display" data-hold="watch_full">MODE</button>
+        <button class="hold" data-command="watch_full" aria-label="MODE 길게">길게</button>
+      </div>
+      <button data-command="alarm">ALARM</button>
+      <button data-command="timer">TIMER</button>
+      <div class="pair">
+        <button data-command="up" data-hold="long_up">UP</button>
+        <button class="hold" data-command="long_up" aria-label="UP 길게">길게</button>
+      </div>
+      <button data-command="start_stop" aria-label="S/S 시작 및 정지">S/S</button>
+      <div class="pair">
+        <button data-command="down" data-hold="long_down">DOWN</button>
+        <button class="hold" data-command="long_down" aria-label="DOWN 길게">길게</button>
+      </div>
+      <button data-command="clear">CLEAR</button>
+    </div>
+    <svg class="brand" width="86" height="21" viewBox="0 0 96 22" fill="none" stroke="currentColor" stroke-width="3.8" stroke-linecap="round" aria-label="mooas" role="img">
+      <path d="M3 17v-7a5 5 0 0 1 10 0v7-7a5 5 0 0 1 10 0v7"/>
+      <circle cx="35" cy="11" r="6.5"/><circle cx="52" cy="11" r="6.5"/><circle cx="69" cy="11" r="6.5"/>
+      <path d="M75.5 11v6m5 0h2c7 0 1-12 9-12h1"/>
+    </svg>
+  </div>
+  <section aria-label="설정 가이드">
+    <h2>설정 가이드</h2>
+    <details>
+      <summary>시간 · 날짜</summary>
+      <p>시간 화면에서 <b>MODE 길게</b>. 연도가 보여도 시 숫자가 깜빡일 때까지 대기.<br>
+      <b>UP / DOWN</b>으로 조절하고 <b>MODE</b>로 확정.<br>
+      시 → 분 → 연도 → 월 → 일 순서. 15초간 입력이 없으면 종료.</p>
+      <p>‘길게’는 옆 버튼을 한 번 누르거나 해당 키를 0.7초 이상 누르기. 숫자를 연속으로 바꿀 때는 <b>UP / DOWN 길게</b>.</p>
+    </details>
+    <details>
+      <summary>화면 전환 · 12/24시간제</summary>
+      <p><b>MODE</b>를 누를 때마다 시간 → 연도 → 날짜 → 온도 → 야간 자동밝기 순서로 전환.<br>시간 화면에서 <b>DOWN</b>으로 12/24시간제 전환.</p>
+    </details>
+    <details>
+      <summary>알람</summary>
+      <p><b>ALARM</b>으로 A1·A2·A3 중 선택 → <b>UP / DOWN</b>으로 ON 또는 OFF.<br>
+      ON 상태에서 <b>MODE 길게</b>. <b>UP / DOWN</b>으로 시·분을 맞추고 <b>MODE</b>로 확정. 알람이 울리면 아무 키로 정지.</p>
+    </details>
+    <details>
+      <summary>온도 · 교대 표시</summary>
+      <p>시간 화면에서 <b>MODE</b> 3회 → 온도 표시.<br>
+      <b>MODE 길게</b> → 삐 소리 후 온도 5초와 시간 10초를 번갈아 표시. 다시 길게 누르면 시간 고정.<br><b>DOWN 길게</b>로 ℃/℉ 전환.</p>
+    </details>
+    <details>
+      <summary>화면 밝기</summary>
+      <p>시간 화면에서 <b>UP</b>을 누를 때마다 최대 → 중간 → 최저 → 자동 순환. 자동 선택 시 약 5초간 깜빡인 뒤 주변 밝기에 맞춰 조절.</p>
+    </details>
+    <details>
+      <summary>야간 자동밝기</summary>
+      <p>수동 밝기에서 <b>MODE</b> 4회 → <b>UP / DOWN</b>으로 ON.<br>
+      <b>MODE 길게</b> → 시작 시·분 → 종료 시·분. <b>UP / DOWN</b>으로 조절하고 <b>MODE</b>로 확정.<br>기본 시간은 18:00~06:00.</p>
+    </details>
+    <details>
+      <summary>스톱워치</summary>
+      <p><b>TIMER</b> → <b>S/S</b>로 시작·정지·재시작.<br>정지 후 <b>CLEAR</b>로 00:00 초기화. 최대 99:59.</p>
+    </details>
+    <details>
+      <summary>카운트다운</summary>
+      <p><b>TIMER</b> → <b>MODE 길게</b> → <b>UP / DOWN</b>으로 분과 초 설정. <b>UP 길게</b>로 연속 증가, <b>DOWN 길게</b>로 연속 감소.<br>
+      <b>S/S</b>로 시작·정지, <b>CLEAR</b>로 초기화. 최대 99:59.</p>
+    </details>
+  </section>
+</main>
+<div class="toast" hidden>
+  <span id="elapsed" aria-hidden="true"></span>
+  <strong role="status" aria-live="polite" aria-atomic="true"></strong>
+  <div class="track" aria-hidden="true" hidden><div id="bar"></div></div>
+</div>
+<script>
+  const keys = document.querySelectorAll('button');
+  let press;
+
+  const toast = document.querySelector('.toast');
+  const message = toast.querySelector('strong');
+  const elapsed = toast.querySelector('#elapsed');
+  const trackBar = toast.querySelector('.track');
+  const bar = toast.querySelector('#bar');
+  const holdThreshold = 700;
+  const holdDuration = 4200;
+  const labels = {
+    power:'전원 전환', display:'MODE · 화면 전환 / 확정', alarm:'ALARM · 알람 선택',
+    timer:'TIMER · 타이머', up:'UP · 밝기 / 증가', down:'DOWN · 표시 / 감소',
+    start_stop:'S/S · 시작 / 정지', clear:'CLEAR · 초기화',
+    watch_full:'MODE 길게', long_up:'UP 길게', long_down:'DOWN 길게'
+  };
+  let hideTimer, tick;
+
+  function notify(text, {duration=0, timed=false, error=false, dismiss=0} = {}) {
+    clearTimeout(hideTimer);
+    clearInterval(tick);
+    toast.hidden = false;
+    toast.classList.toggle('error', error);
+    message.textContent = text;
+    trackBar.hidden = !duration;
+    elapsed.textContent = '';
+    if (duration || timed) {
+      const start = performance.now();
+      function update() {
+        const ms = performance.now() - start;
+        const seconds = (Math.min(ms, duration || Infinity) / 1000).toFixed(1);
+        elapsed.textContent = duration ? seconds + ' / ' + (duration / 1000).toFixed(1) + '초' : seconds + '초';
+        if (duration) bar.style.transform = 'scaleX(' + Math.min(ms / duration, 1) + ')';
+      }
+      update();
+      tick = setInterval(update, 50);
+    }
+    if (dismiss) hideTimer = setTimeout(() => toast.hidden = true, dismiss);
+  }
+
+  async function send(key, command) {
+    const label = labels[command];
+    const long = key.dataset.hold === command || key.classList.contains('hold');
+    keys.forEach(k => k.disabled = true);
+    key.classList.add('pressed');
+    notify(label + ' 전송 중', {timed:long});
+    try {
+      const response = await fetch('/command', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({command}), signal:AbortSignal.timeout?.(16000)
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const {completed, monitored} = await response.json();
+      if (long) {
+        notify(label + ' · 신호 대기', {duration:holdDuration});
+        await new Promise(resolve => setTimeout(resolve, holdDuration));
+      }
+      notify(label + (!monitored ? " · MQTT 전달" : completed ? ' 전송 완료' : ' · 송신기 응답 미확인'),
+             {error:monitored && !completed, dismiss:!monitored || completed ? 1700 : 3200});
+    } catch (error) {
+      notify(label + (error.name === 'TimeoutError' ? ' · 응답 시간 초과' : ' · 전송 실패'),
+             {error:true, dismiss:3200});
+    } finally {
+      key.classList.remove('pressed');
+      keys.forEach(k => k.disabled = false);
+    }
+  }
+
+  function cancelPress(silent = false) {
+    if (!press) return;
+    clearTimeout(press.timer);
+    if (silent !== true) notify('누르기 취소', {dismiss:900});
+    press.key.classList.remove('pressed');
+    press = null;
+  }
+
+  for (const key of keys) {
+    key.addEventListener('click', event => {
+      // Native clicks handle taps on single-action keys and keyboard activation.
+      if (!press && !key.disabled && (!key.dataset.hold || event.detail === 0)) {
+        send(key, key.dataset.command);
+      }
+    });
+    if (!key.dataset.hold) continue;
+    key.addEventListener('contextmenu', event => event.preventDefault());
+    key.addEventListener('pointerdown', event => {
+      if (press || key.disabled || !event.isPrimary || event.button !== 0) return;
+      key.setPointerCapture(event.pointerId);
+      key.classList.add('pressed');
+      notify(labels[key.dataset.hold] + ' 준비', {duration:holdThreshold});
+      press = {key, id:event.pointerId, timer:setTimeout(() => {
+        press = null;
+        send(key, key.dataset.hold);
+      }, holdThreshold)};
+    });
+    function track(event) {
+      if (press?.id !== event.pointerId || press.key !== key) return;
+      const tap = event.type === 'pointerup';
+      const inside = key.contains(document.elementFromPoint(event.clientX,event.clientY));
+      if (!inside || event.type !== 'pointermove') cancelPress(tap && inside);
+      if (tap && inside) send(key, key.dataset.command);
+    }
+    for (const type of ['pointermove','pointerup','pointercancel','lostpointercapture']) {
+      key.addEventListener(type, track);
+    }
+  }
+  window.addEventListener('blur', cancelPress);
+  document.addEventListener('visibilitychange', cancelPress);
+</script>
+</body>
+</html>
